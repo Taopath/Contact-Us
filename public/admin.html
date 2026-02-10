@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+    <link rel="shortcut icon" href="/assets/icon.svg" type="image/x-icon">
+    <link rel="apple-touch-icon" href="/assets/icon.png">
+    <link rel="stylesheet" href="/assets/style.css">
+</head>
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        const logoutButton = document.getElementById("logout-button");
+        let csrfToken = null;
+
+        (async() => {
+            const response = await fetch("/csrf-token");
+            const json = await response.json();
+            csrfToken = json.csrfToken;
+        })()
+
+        logoutButton.addEventListener('click', async(e) => {
+            e.preventDefault();
+            const response = await fetch('/auth/logout', {
+                method: "POST",
+                headers: {"X-CSRF-Token": csrfToken}
+            })
+            const json = await response.json();
+
+            if (response.ok && json.status === "logout") {
+                window.location.href = "/"
+            } else {
+                console.error("Logout failed")
+            }
+        })
+    })
+</script>
+<body>
+    <nav class="admin-dash-nav-menu">
+        <h1>Welcome to Admin Dashboard</h1>
+        <button id="logout-button">Logout</button>
+    </nav>
+    <main class="content-wrapper">
+        <h2>Select an option:</h2>
+        <ul>
+            <li><a href="/admin/contacts">View contacts</a></li>
+            <li><a href="/admin/records">View records JSON</a></li>
+            <li><a href="/auth/update-password">Change login details</a></li>
+        </ul>
+    </main>
+</body>
+</html>

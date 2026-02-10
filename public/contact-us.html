@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact Us</title>
+    <link rel="shortcut icon" href="/assets/icon.svg" type="image/x-icon">
+    <link rel="apple-touch-icon" href="/assets/icon.png">
+    <link rel="stylesheet" href="/assets/style.css">
+</head>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const formContainer = document.getElementById('form-container');
+        const contactForm = document.getElementById('contact-form');
+        const nameInput = document.getElementById('name-input');
+        const emailInput = document.getElementById('email-input');
+        const subjectInput = document.getElementById('subject-input');
+        const msgInput = document.getElementById('message-input');
+        const submitButton = document.getElementById('submit-button');
+        const resultMessageParagraph = document.getElementById('result-message-paragraph');
+        let csrfToken = null;
+
+        submitButton.addEventListener('click', async (e) => {
+            e.preventDefault();
+            const name = nameInput.value;
+            const email = emailInput.value;
+            const subject = subjectInput.value;
+            const message = msgInput.value;
+            const data = {name, email, subject, message};
+
+            const response = await submitData(data);
+            if (response.ok) {
+                const result = await response.json();
+                contactForm.classList.add('animate-collapse');
+                setTimeout(() => {
+                    formContainer.removeChild(contactForm);
+                    resultMessageParagraph.classList.add('animate-appear')
+                    resultMessageParagraph.textContent = result.message;
+                }, 210);
+            } else {
+                resultMessageParagraph.textContent = "Something went wrong, please try again";
+            }
+        })
+
+        async function submitData(data) {
+            const response = await fetch('/contact', {
+                method: "POST",
+                body: JSON.stringify(data),
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-CSRF-Token": csrfToken
+                }
+            })
+            return response;
+        }
+
+        // get CSRF token
+        (async () => {
+            const response = await fetch('/csrf-token');
+            const json = await response.json();
+            csrfToken = json.csrfToken;
+        })()
+})    
+</script>
+<body>
+    <nav class="nav-menu">
+        <a href="/">Home</a>
+        <a href="/contact">Contact Us</a>
+        <a class="nav-right-option" href="/auth/login">Login</a>
+    </nav>
+    <div class="content-wrapper">
+        <h1>Contact Us</h1>
+        <div id="form-container" class="form-container">
+            <form id="contact-form" class="form">
+                <label for="name-input">Name:</label>
+                <input type="text" name="name-input" id="name-input" placeholder="Enter your name" required>
+                <br>
+                <label for="email-input">E-Mail:</label>
+                <input type="email" name="email-input" id="email-input" placeholder="Enter your e-mail" required>
+                <br>
+                <label for="subject-input">Subject:</label>
+                <input type="text" name="subject-input" id="subject-input" placeholder="Enter subject">
+                <br>
+                <label for="message-input">Message:</label>
+                <textarea name="message-input" id="message-input" rows="5" cols="30"></textarea>
+                <br>
+                <button id="submit-button" class="submit-button" type="submit">Submit</button>
+            </form>
+        <p id="result-message-paragraph"></p>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,26 @@
+[
+	{
+		"id": "07d2b630-b6bd-4244-9695-ce59a346629e",
+		"name": "Mike",
+		"email": "mike@mail.com",
+		"subject": "mike subject",
+		"message": "mike message",
+		"timestamp": "2026-01-06T23:52:23.571Z"
+	},
+	{
+		"id": "5fd851dd-c478-4e2d-b503-2a38a19e6c66",
+		"name": "Alex",
+		"email": "alex@mail.com",
+		"subject": "alex subject",
+		"message": "alex message",
+		"timestamp": "2026-01-06T23:52:37.429Z"
+	},
+	{
+		"id": "50903c24-0b86-47c5-9d64-25a565e2fd17",
+		"name": "Anna",
+		"email": "anna@mail.com",
+		"subject": "anna subject",
+		"message": "anna message",
+		"timestamp": "2026-01-06T23:52:49.725Z"
+	}
+]

@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contacts</title>
+    <link rel="shortcut icon" href="/assets/icon.svg" type="image/x-icon">
+    <link rel="apple-touch-icon" href="/assets/icon.png">
+    <link rel="stylesheet" href="/assets/style.css">
+</head>
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        function loadMenuItems(records) {
+            for (record of records) {
+                const menuItemsContainer = document.getElementById("cmi-container");
+                const menuItem = document.createElement("div");
+                const subjectHeader = document.createElement("h3");
+                const emailParagraph = document.createElement("p");
+
+                menuItem.classList.add("contacts-menu-item");
+                menuItem.item = record;
+                subjectHeader.textContent = record.subject;
+                emailParagraph.textContent = record.email;
+                menuItem.addEventListener("click", () => (displayRecordDetails(menuItem.item)))
+
+                menuItem.append(subjectHeader);
+                menuItem.append(emailParagraph);
+                menuItemsContainer.append(menuItem);
+            }
+        }
+
+        function displayRecordDetails(record) {
+            const displayHeader = document.getElementById("cdv-header");
+            const displayMain = document.getElementById("cdv-main")
+            const subjectHeader = document.getElementById("cdv-sub");
+            const dateParagraph = document.getElementById("cdv-date");
+            const emailParagraph = document.getElementById("cdv-email");
+            const nameParagraph = document.getElementById("cdv-name");
+            const messageParagraph = document.getElementById("cdv-msg");
+            const deleteButton = document.getElementById("cdv-delete");
+            let csrfToken = null;
+
+            if (!record) {
+                subjectHeader.textContent = "No data to display";
+                displayHeader.style.backgroundColor = "transparent";
+                dateParagraph.remove();
+                deleteButton.remove();
+                displayMain.remove();
+                return;
+            }
+
+            subjectHeader.textContent = record.subject;
+            dateParagraph.textContent = new Date(Date.parse(record.timestamp)).toDateString();
+            emailParagraph.textContent = "E-mail: " + record.email;
+            nameParagraph.textContent = "Name: " + record.name;
+            messageParagraph.textContent = "Message:\n" + record.message;
+
+            // Set action to the delete button;
+            deleteButton.onclick = async () => (deleteRecord(record.id));
+        }
+
+        function updateOnDeleteUI(id) {
+            const menuItems = document.getElementsByClassName("contacts-menu-item");
+            const menuItemsContainer = document.getElementById("cmi-container");
+            if (menuItems.length === 0) return;
+            const deletedMenuItem = [...menuItems].find(mi => mi.item.id === id);
+            const remainingItems = [...menuItems].filter(mi => mi.item.id !== id);
+            
+            deletedMenuItem.classList.add("animate-collapse");
+            setTimeout(() => {deletedMenuItem.remove()}, 210);
+            
+            if (menuItems.length === 0) {
+                const menuItem = document.createElement("div");
+                menuItem.textContent = "No records";
+                menuItem.style.padding = "2rem";
+                menuItemsContainer.append(menuItem);
+            }    
+
+            const nextItem = remainingItems[0]?.item;
+            displayRecordDetails(nextItem)
+        }
+
+        async function getRecords() {
+            const results = await fetch("/admin/records")
+            const json = await results.json();
+            const records = json.records;
+            loadMenuItems(records);
+            displayRecordDetails(records[0]);
+        }
+
+        async function deleteRecord(id) {
+            const confirmDelete = confirm("Are you sure you want to delete this record?");
+
+            if (!confirmDelete) return;
+            const result = await fetch(`/admin/records/${id}`, {
+                method: "DELETE",
+                headers: {"X-CSRF-Token": csrfToken}
+            });
+            const json = await result.json();
+            const deleted = json.deleted;
+
+            if (deleted) {
+                updateOnDeleteUI(id);
+            } else {
+                console.error("Could not delete - something went wrong");
+            }
+        }
+        
+        // get CSRF token
+        (async () => {
+            const response = await fetch('/csrf-token');
+            const json = await response.json();
+            csrfToken = json.csrfToken;
+        })()
+        
+        getRecords();
+    })
+</script>
+<body>
+    <div class="content-wrapper">
+        <div class="contacts-page-header">
+            <div class="spacer"></div>
+            <h1>Contacts Page</h1>
+            <a href="/admin">Dashboard</a>
+        </div>
+        <div class="contacts-grid-container">
+            <div class="contacts-menu-container">
+                <div class="contacts-menu-header">
+                    Records
+                </div>
+                <div id="cmi-container" class="contacts-menu-items-container"></div>
+            </div>
+            <div class="contacts-detail-view">
+                <div id="cdv-header" class="contacts-detail-view-header">
+                    <div class="cdv-info">
+                        <h2 id="cdv-sub">Submission subject</h2>
+                        <p id="cdv-date">Date: 01/01/2026</p>
+                    </div>
+                    <div class="cdv-controls">
+                        <button id="cdv-delete" class="delete-button">Delete</button>
+                    </div>
+                </div>
+                <div id="cdv-main" class="contacts-detail-view-main">
+                    <p id="cdv-email" class="cdv-email">Submission e-mail</p>
+                    <p id="cdv-name" class="cdv-name">Submission name</p>
+                    <p id="cdv-msg" class="cdv-msg">Submission message</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
